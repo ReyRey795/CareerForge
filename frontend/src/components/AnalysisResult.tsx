@@ -89,9 +89,6 @@ function getEducationStatusClass(
 }
 
 function AnalysisResult({ result }: AnalysisResultProps) {
-  const scoreLabel = getScoreLabel(result.score)
-  const scoreClass = getScoreClass(result.score)
-
   const experienceRequirements =
     result.experienceRequirements ?? []
 
@@ -107,23 +104,76 @@ function AnalysisResult({ result }: AnalysisResultProps) {
   const hasPreferredSkills =
     result.preferredSkills.length > 0
 
-  const hasRequiredExperience =
-    experienceRequirements.some(
+  function summarizeQualifications(
+    category: 'required' | 'preferred'
+  ) {
+    const isRequired = category === 'required'
+
+    const skills = isRequired
+      ? result.requiredSkills
+      : result.preferredSkills
+
+    const matchedSkills = isRequired
+      ? result.matchedRequiredSkills
+      : result.matchedPreferredSkills
+
+    const experience = experienceRequirements.filter(
       (requirement) =>
-        requirement.category === 'required'
+        requirement.category === category
     )
 
-  const hasPreferredExperience =
-    experienceRequirements.some(
+    const education = educationRequirements.filter(
       (requirement) =>
-        requirement.category === 'preferred'
+        requirement.category === category
     )
+
+    const certifications = certificationRequirements.filter(
+      (requirement) =>
+        requirement.category === category
+    )
+
+    const total =
+      skills.length +
+      experience.length +
+      education.length +
+      certifications.length
+
+    const met =
+      matchedSkills.length +
+      experience.filter(
+        (requirement) => requirement.meetsRequirement
+      ).length +
+      education.filter(
+        (requirement) => requirement.meetsRequirement
+      ).length +
+      certifications.filter(
+        (requirement) => requirement.foundInResume
+      ).length
+
+    return {
+      total,
+      met,
+    }
+  }
+
+  const requiredQualifications =
+    summarizeQualifications('required')
+
+  const preferredQualifications =
+    summarizeQualifications('preferred')
 
   const hasRequiredQualifications =
-    hasRequiredSkills || hasRequiredExperience
+    requiredQualifications.total > 0
 
   const hasPreferredQualifications =
-    hasPreferredSkills || hasPreferredExperience
+    preferredQualifications.total > 0
+
+  const hasQualifications =
+    hasRequiredQualifications ||
+    hasPreferredQualifications
+
+  const scoreLabel = getScoreLabel(result.score)
+  const scoreClass = getScoreClass(result.score)
 
   return (
     <section className="analysis-result">
@@ -140,6 +190,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             <p className="section-kicker">
               Your comparison
             </p>
+
             <h2>Analysis Results</h2>
           </div>
         </div>
@@ -155,103 +206,123 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             Overall match score
           </p>
 
-          <p className={`score ${scoreClass}`}>
-            {result.score}%
-          </p>
+          {hasQualifications ? (
+            <>
+              <p className={`score ${scoreClass}`}>
+                {result.score}%
+              </p>
 
-          <p className={`score-label ${scoreClass}`}>
-            {scoreLabel}
-          </p>
+              <p className={`score-label ${scoreClass}`}>
+                {scoreLabel}
+              </p>
 
-          <div
-            className="score-bar"
-            role="progressbar"
-            aria-label="Overall resume match score"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={result.score}
-          >
-            <div
-              className={`score-bar-fill ${scoreClass}`}
-              style={{
-                width: `${Math.min(
-                  result.score,
-                  100
-                )}%`,
-              }}
-            />
-          </div>
-
-          <div
-            className="score-scale"
-            aria-hidden="true"
-          >
-            <span>0%</span>
-            <span>50%</span>
-            <span>100%</span>
-          </div>
-
-          <div className="score-breakdown">
-            {hasRequiredQualifications && (
-              <div className="score-breakdown-row">
-                <div>
-                  <span className="breakdown-label">
-                    Required qualifications
-                  </span>
-
-                  {hasPreferredQualifications && (
-                    <span className="breakdown-weight">
-                      80% weight
-                    </span>
-                  )}
-                </div>
-
-                <strong>
-                  {result.requiredScore}%
-                </strong>
+              <div
+                className="score-bar"
+                role="progressbar"
+                aria-label="Overall resume match score"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={result.score}
+              >
+                <div
+                  className={`score-bar-fill ${scoreClass}`}
+                  style={{
+                    width: `${Math.min(
+                      result.score,
+                      100
+                    )}%`,
+                  }}
+                />
               </div>
-            )}
 
-            {hasPreferredQualifications && (
-              <div className="score-breakdown-row preferred-breakdown">
-                <div>
-                  <span className="breakdown-label">
-                    Preferred qualifications
-                  </span>
-
-                  {hasRequiredQualifications && (
-                    <span className="breakdown-weight">
-                      20% weight
-                    </span>
-                  )}
-                </div>
-
-                <strong>
-                  {result.preferredScore}%
-                </strong>
+              <div
+                className="score-scale"
+                aria-hidden="true"
+              >
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
               </div>
-            )}
-          </div>
 
-          {hasRequiredSkills ? (
-            <p className="score-details">
-              <strong>
-                {
-                  result
-                    .matchedRequiredSkills
-                    .length
-                }
-              </strong>{' '}
-              of{' '}
-              <strong>
-                {result.requiredSkills.length}
-              </strong>{' '}
-              required skills matched
-            </p>
+              <div className="score-breakdown">
+                {hasRequiredQualifications && (
+                  <div className="score-breakdown-row">
+                    <div>
+                      <span className="breakdown-label">
+                        Required qualifications
+                      </span>
+
+                      <span className="breakdown-weight">
+                        {hasPreferredQualifications
+                          ? '80%'
+                          : '100%'}{' '}
+                        weight
+                      </span>
+
+                      <span className="breakdown-weight">
+                        {requiredQualifications.met} of{' '}
+                        {requiredQualifications.total}{' '}
+                        matched
+                      </span>
+                    </div>
+
+                    <strong>
+                      {result.requiredScore}%
+                    </strong>
+                  </div>
+                )}
+
+                {hasPreferredQualifications && (
+                  <div className="score-breakdown-row preferred-breakdown">
+                    <div>
+                      <span className="breakdown-label">
+                        Preferred qualifications
+                      </span>
+
+                      <span className="breakdown-weight">
+                        {hasRequiredQualifications
+                          ? '20%'
+                          : '100%'}{' '}
+                        weight
+                      </span>
+
+                      <span className="breakdown-weight">
+                        {preferredQualifications.met} of{' '}
+                        {preferredQualifications.total}{' '}
+                        matched
+                      </span>
+                    </div>
+
+                    <strong>
+                      {result.preferredScore}%
+                    </strong>
+                  </div>
+                )}
+              </div>
+
+              <p className="score-details">
+                Score based on recognized skills,
+                stated experience, education level,
+                and certification mentions. This score
+                does not represent a hiring probability.
+              </p>
+            </>
           ) : (
-            <p className="score-details">
-              No required skills were detected.
-            </p>
+            <>
+              <p className="score">
+                N/A
+              </p>
+
+              <p className="score-label">
+                No recognized qualifications
+              </p>
+
+              <p className="score-details">
+                A match score is unavailable because
+                no supported qualifications were
+                recognized in the job description.
+              </p>
+            </>
           )}
         </article>
 
@@ -266,16 +337,16 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </div>
 
             <span className="count-badge">
-              {
-                result
-                  .matchedRequiredSkills
-                  .length
-              }
+              {result.matchedRequiredSkills.length}
             </span>
           </div>
 
-          {result.matchedRequiredSkills.length >
-          0 ? (
+          {!hasRequiredSkills ? (
+            <p className="empty-message">
+              No required skills were detected
+              in the job description.
+            </p>
+          ) : result.matchedRequiredSkills.length > 0 ? (
             <ul className="skill-list">
               {result.matchedRequiredSkills.map(
                 (skill) => (
@@ -283,6 +354,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <span className="list-icon success-icon">
                       ✓
                     </span>
+
                     {skill}
                   </li>
                 )
@@ -306,16 +378,16 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </div>
 
             <span className="count-badge gold-badge">
-              {
-                result
-                  .missingRequiredSkills
-                  .length
-              }
+              {result.missingRequiredSkills.length}
             </span>
           </div>
 
-          {result.missingRequiredSkills.length >
-          0 ? (
+          {!hasRequiredSkills ? (
+            <p className="empty-message">
+              No required skills were detected
+              in the job description.
+            </p>
+          ) : result.missingRequiredSkills.length > 0 ? (
             <ul className="skill-list">
               {result.missingRequiredSkills.map(
                 (skill) => (
@@ -323,6 +395,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <span className="list-icon missing-icon">
                       •
                     </span>
+
                     {skill}
                   </li>
                 )
@@ -347,11 +420,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </div>
 
             <span className="count-badge preferred-badge">
-              {
-                result
-                  .matchedPreferredSkills
-                  .length
-              }
+              {result.matchedPreferredSkills.length}
             </span>
           </div>
 
@@ -360,8 +429,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
               No preferred skills were detected
               in the job description.
             </p>
-          ) : result.matchedPreferredSkills
-              .length > 0 ? (
+          ) : result.matchedPreferredSkills.length > 0 ? (
             <ul className="skill-list">
               {result.matchedPreferredSkills.map(
                 (skill) => (
@@ -369,6 +437,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <span className="list-icon preferred-icon">
                       ✓
                     </span>
+
                     {skill}
                   </li>
                 )
@@ -392,11 +461,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </div>
 
             <span className="count-badge preferred-badge">
-              {
-                result
-                  .missingPreferredSkills
-                  .length
-              }
+              {result.missingPreferredSkills.length}
             </span>
           </div>
 
@@ -405,8 +470,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
               No preferred skills were detected
               in the job description.
             </p>
-          ) : result.missingPreferredSkills
-              .length > 0 ? (
+          ) : result.missingPreferredSkills.length > 0 ? (
             <ul className="skill-list">
               {result.missingPreferredSkills.map(
                 (skill) => (
@@ -414,6 +478,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <span className="list-icon preferred-missing-icon">
                       •
                     </span>
+
                     {skill}
                   </li>
                 )
@@ -434,9 +499,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                 Qualifications
               </p>
 
-              <h3>
-                Experience Requirements
-              </h3>
+              <h3>Experience Requirements</h3>
             </div>
 
             <span className="count-badge">
@@ -444,8 +507,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </span>
           </div>
 
-          {experienceRequirements.length ===
-          0 ? (
+          {experienceRequirements.length === 0 ? (
             <p className="empty-message">
               No explicit years-of-experience
               requirements were detected.
@@ -468,9 +530,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                           <span
                             className={`experience-category ${requirement.category}`}
                           >
-                            {
-                              requirement.category
-                            }
+                            {requirement.category}
                           </span>
 
                           <h4>
@@ -494,6 +554,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                       <div className="experience-values">
                         <span>
                           Job asks for{' '}
+
                           <strong>
                             {formatYears(
                               requirement.years
@@ -503,9 +564,9 @@ function AnalysisResult({ result }: AnalysisResultProps) {
 
                         <span>
                           Resume states{' '}
+
                           <strong>
-                            {requirement.resumeYears ===
-                            null
+                            {requirement.resumeYears === null
                               ? 'Not stated'
                               : formatYears(
                                   requirement.resumeYears
@@ -515,11 +576,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                       </div>
 
                       <p className="experience-source">
-                        “
-                        {
-                          requirement.sourceText
-                        }
-                        ”
+                        “{requirement.sourceText}”
                       </p>
                     </li>
                   )
@@ -542,9 +599,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                 Qualifications
               </p>
 
-              <h3>
-                Education Requirements
-              </h3>
+              <h3>Education Requirements</h3>
             </div>
 
             <span className="count-badge">
@@ -552,8 +607,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </span>
           </div>
 
-          {educationRequirements.length ===
-          0 ? (
+          {educationRequirements.length === 0 ? (
             <p className="empty-message">
               No recognized education
               requirements were detected.
@@ -571,9 +625,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                         <span
                           className={`qualification-category ${requirement.category}`}
                         >
-                          {
-                            requirement.category
-                          }
+                          {requirement.category}
                         </span>
 
                         <h4>
@@ -595,6 +647,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <div className="qualification-details">
                       <span>
                         Resume:{' '}
+
                         <strong>
                           {requirement.resumeEducationLabel ??
                             'Not found'}
@@ -602,7 +655,8 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                       </span>
 
                       <span>
-                        Requirement:{' '}
+                        Degree level requirement:{' '}
+
                         <strong>
                           {requirement.meetsRequirement
                             ? 'Met'
@@ -612,8 +666,8 @@ function AnalysisResult({ result }: AnalysisResultProps) {
 
                       {requirement.allowsEquivalentExperience && (
                         <span>
-                          Equivalent
-                          experience:{' '}
+                          Equivalent experience:{' '}
+
                           <strong>
                             Allowed
                           </strong>
@@ -622,11 +676,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     </div>
 
                     <p className="qualification-source">
-                      “
-                      {
-                        requirement.sourceText
-                      }
-                      ”
+                      “{requirement.sourceText}”
                     </p>
                   </li>
                 )
@@ -635,10 +685,10 @@ function AnalysisResult({ result }: AnalysisResultProps) {
           )}
 
           <p className="qualification-note">
-            Education requirements are
-            reported separately and do not
-            affect the current match score
-            yet.
+            Recognized education requirements count
+            toward the match score. CareerForge compares
+            degree levels but does not verify the field
+            of study or equivalent experience.
           </p>
         </article>
 
@@ -649,9 +699,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                 Qualifications
               </p>
 
-              <h3>
-                Certification Requirements
-              </h3>
+              <h3>Certification Requirements</h3>
             </div>
 
             <span className="count-badge">
@@ -659,8 +707,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             </span>
           </div>
 
-          {certificationRequirements.length ===
-          0 ? (
+          {certificationRequirements.length === 0 ? (
             <p className="empty-message">
               No recognized certification
               requirements were detected.
@@ -678,9 +725,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                         <span
                           className={`qualification-category ${requirement.category}`}
                         >
-                          {
-                            requirement.category
-                          }
+                          {requirement.category}
                         </span>
 
                         <h4>
@@ -704,20 +749,17 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <div className="qualification-details">
                       <span>
                         Resume match:{' '}
+
                         <strong>
                           {requirement.foundInResume
-                            ? 'Confirmed'
-                            : 'Not confirmed'}
+                            ? 'Mention detected'
+                            : 'Not found'}
                         </strong>
                       </span>
                     </div>
 
                     <p className="qualification-source">
-                      “
-                      {
-                        requirement.sourceText
-                      }
-                      ”
+                      “{requirement.sourceText}”
                     </p>
                   </li>
                 )
@@ -726,10 +768,10 @@ function AnalysisResult({ result }: AnalysisResultProps) {
           )}
 
           <p className="qualification-note">
-            Certification requirements are
-            reported separately and do not
-            affect the current match score
-            yet.
+            Recognized certification requirements count
+            toward the match score. A resume mention
+            does not verify that a certification is
+            earned, active, or valid.
           </p>
         </article>
 
@@ -756,6 +798,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
                     <span className="suggestion-icon">
                       ✦
                     </span>
+
                     {suggestion}
                   </li>
                 )
