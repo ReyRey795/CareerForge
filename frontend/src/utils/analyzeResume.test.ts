@@ -402,7 +402,6 @@ describe('analyzeResume', () => {
         label: 'Python',
         years: 3,
         resumeYears: null,
-        category: 'required',
         meetsRequirement: false,
       }),
     ])
@@ -804,5 +803,137 @@ describe('analyzeResume', () => {
     ).toContain(
       'If applicable, add or highlight these preferred certifications: PMP.'
     )
+  })
+
+  it('classifies inline required and preferred wording consistently across qualification types', () => {
+    const resume = `
+      Technical Skills
+
+      React
+      Docker
+
+      Education
+
+      Bachelor of Science in Information Technology
+    `
+
+    const jobDescription = `
+      Qualifications:
+
+      React is required.
+      Docker experience is preferred.
+      3+ years of Python experience is preferred.
+      Bachelor's degree preferred.
+      CompTIA Security+ certification is a plus.
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.requiredSkills).toEqual([
+      'React',
+    ])
+
+    expect(result.preferredSkills).toEqual([
+      'Python',
+      'Docker',
+    ])
+
+    expect(result.matchedRequiredSkills).toEqual([
+      'React',
+    ])
+
+    expect(result.matchedPreferredSkills).toEqual([
+      'Docker',
+    ])
+
+    expect(result.missingPreferredSkills).toEqual([
+      'Python',
+    ])
+
+    expect(result.experienceRequirements).toEqual([
+      expect.objectContaining({
+        label: 'Python',
+        years: 3,
+        category: 'preferred',
+        resumeYears: null,
+        meetsRequirement: false,
+      }),
+    ])
+
+    expect(result.educationRequirements).toEqual([
+      expect.objectContaining({
+        label: "Bachelor's degree",
+        category: 'preferred',
+        status: 'completed',
+        meetsRequirement: true,
+      }),
+    ])
+
+    expect(
+      result.certificationRequirements
+    ).toEqual([
+      expect.objectContaining({
+        label: 'CompTIA Security+',
+        category: 'preferred',
+        foundInResume: false,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(100)
+    expect(result.preferredScore).toBe(40)
+    expect(result.percentMatched).toBe(88)
+  })
+
+  it('prioritizes explicit required wording over preferred duplicates', () => {
+    const resume = `
+      Software developer with 3 years of
+      React experience.
+    `
+
+    const jobDescription = `
+      Preferred Qualifications:
+
+      5+ years of React experience preferred.
+      2+ years of React experience required.
+      Docker
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.requiredSkills).toEqual([
+      'React',
+    ])
+
+    expect(result.preferredSkills).toEqual([
+      'Docker',
+    ])
+
+    expect(result.matchedRequiredSkills).toEqual([
+      'React',
+    ])
+
+    expect(result.missingPreferredSkills).toEqual([
+      'Docker',
+    ])
+
+    expect(result.experienceRequirements).toEqual([
+      expect.objectContaining({
+        label: 'React',
+        years: 2,
+        category: 'required',
+        resumeYears: 3,
+        meetsRequirement: true,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(100)
+    expect(result.preferredScore).toBe(0)
+    expect(result.percentMatched).toBe(80)
   })
 })

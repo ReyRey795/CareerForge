@@ -21,7 +21,6 @@ type ExperienceCategory =
   | 'preferred'
 
 type JobDescriptionSections = {
-  general: string
   required: string
   preferred: string
 }
@@ -648,22 +647,23 @@ export function analyzeResume(
     segments: ClassifiedSegment[]
   ): JobDescriptionSections {
     const sections: Record<
-      JobSection,
+      ExperienceCategory,
       string[]
     > = {
-      general: [],
       required: [],
       preferred: [],
     }
 
     segments.forEach((segment) => {
-      sections[segment.section].push(
+      const category =
+        resolveRequirementCategory(segment)
+
+      sections[category].push(
         segment.text
       )
     })
 
     return {
-      general: sections.general.join(' '),
       required: sections.required.join(' '),
       preferred: sections.preferred.join(' '),
     }
@@ -723,10 +723,8 @@ export function analyzeResume(
         return
       }
 
-      const category: ExperienceCategory =
-        segment.section === 'preferred'
-          ? 'preferred'
-          : 'required'
+      const category =
+        resolveRequirementCategory(segment)
 
       const skillOccurrences =
         findSkillOccurrences(segment.text)
@@ -1309,7 +1307,7 @@ export function analyzeResume(
 
   const requiredSkillDefinitions =
     findSkills(
-      `${sections.general} ${sections.required}`
+      sections.required
     )
 
   const requiredSkillNames = new Set(
