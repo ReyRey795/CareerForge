@@ -1068,7 +1068,7 @@ export function analyzeResume(
       recognizedRequirementCount === 0
     ) {
       suggestions.push(
-        'Add a longer job description so CareerForge can identify more recognized qualifications.'
+        'CareerForge did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.'
       )
 
       return suggestions
@@ -1078,7 +1078,7 @@ export function analyzeResume(
       missingRequiredSkills.length > 0
     ) {
       suggestions.push(
-        `Add relevant experience or projects that demonstrate these required skills: ${missingRequiredSkills.join(', ')}.`
+        `If you have relevant experience or completed projects, highlight how they demonstrate these required skills: ${missingRequiredSkills.join(', ')}. Otherwise, prioritize developing these skills.`
       )
     }
 
@@ -1118,7 +1118,7 @@ export function analyzeResume(
           .join(', ')
 
       suggestions.push(
-        `Make your years of experience clear for these requirements: ${requirementText}.`
+        `Accurately document your existing years of experience for these requirements: ${requirementText}. If you have less experience than requested, highlight relevant accomplishments without overstating your experience.`
       )
     }
 
@@ -1160,8 +1160,12 @@ export function analyzeResume(
           requirement.status ===
           'in-progress'
         ) {
+          const educationInProgress =
+            requirement.resumeEducationLabel ??
+            requirement.label
+
           suggestions.push(
-            `Your ${requirement.label} appears to be in progress, while this role lists it as a required education qualification.`
+            `Your ${educationInProgress} appears to be in progress, but a completed ${requirement.label} or higher has not been identified in your resume.`
           )
 
           return
@@ -1189,8 +1193,12 @@ export function analyzeResume(
           requirement.status ===
           'in-progress'
         ) {
+          const educationInProgress =
+            requirement.resumeEducationLabel ??
+            requirement.label
+
           suggestions.push(
-            `Your ${requirement.label} appears to be in progress and is listed as a preferred education qualification for this role.`
+            `Your ${educationInProgress} appears to be in progress, but a completed ${requirement.label} or higher has not been identified for this preferred education qualification.`
           )
 
           return
@@ -1247,12 +1255,12 @@ export function analyzeResume(
       0
     ) {
       suggestions.push(
-        `If applicable, add or highlight these preferred certifications: ${missingPreferredCertifications
+        `If you have earned these preferred certifications, make them clear on your resume: ${missingPreferredCertifications
           .map(
             (requirement) =>
               requirement.label
           )
-          .join(', ')}.`
+          .join(', ')}. Otherwise, consider pursuing them if relevant to your goals.`
       )
     }
 

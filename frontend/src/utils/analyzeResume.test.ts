@@ -93,7 +93,7 @@ describe('analyzeResume', () => {
     expect(result.percentMatched).toBe(100)
   })
 
-  it('returns a zero score when no recognized skills are found', () => {
+  it('returns a zero score when no recognized qualifications are found', () => {
     const resume = `
       Experienced professional with leadership
       and project coordination experience.
@@ -112,9 +112,15 @@ describe('analyzeResume', () => {
     expect(result.requiredSkills).toEqual([])
     expect(result.preferredSkills).toEqual([])
     expect(result.experienceRequirements).toEqual([])
+    expect(result.educationRequirements).toEqual([])
+    expect(result.certificationRequirements).toEqual([])
     expect(result.requiredScore).toBe(0)
     expect(result.preferredScore).toBe(0)
     expect(result.percentMatched).toBe(0)
+
+    expect(result.suggestions).toEqual([
+      'CareerForge did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.',
+    ])
   })
 
   it('generates a strong-match suggestion for a high score', () => {
@@ -801,7 +807,7 @@ describe('analyzeResume', () => {
     expect(
       result.suggestions
     ).toContain(
-      'If applicable, add or highlight these preferred certifications: PMP.'
+      'If you have earned these preferred certifications, make them clear on your resume: PMP. Otherwise, consider pursuing them if relevant to your goals.'
     )
   })
 
@@ -935,5 +941,173 @@ describe('analyzeResume', () => {
     expect(result.requiredScore).toBe(100)
     expect(result.preferredScore).toBe(0)
     expect(result.percentMatched).toBe(80)
+  })
+
+  it('uses the full preferred score when only preferred qualifications exist', () => {
+    const resume = `
+      Certifications
+
+      CompTIA Security+
+    `
+
+    const jobDescription = `
+      Preferred Qualifications:
+
+      Master's degree preferred.
+      CompTIA Security+ certification.
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.requiredSkills).toEqual([])
+    expect(result.preferredSkills).toEqual([])
+
+    expect(result.educationRequirements).toEqual([
+      expect.objectContaining({
+        label: "Master's degree",
+        category: 'preferred',
+        status: 'not-found',
+        meetsRequirement: false,
+      }),
+    ])
+
+    expect(
+      result.certificationRequirements
+    ).toEqual([
+      expect.objectContaining({
+        label: 'CompTIA Security+',
+        category: 'preferred',
+        foundInResume: true,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(0)
+    expect(result.preferredScore).toBe(50)
+    expect(result.percentMatched).toBe(50)
+  })
+
+  it('gives required education and certifications priority over preferred duplicates', () => {
+    const resume = `
+      Education
+
+      Bachelor of Science in Information Technology
+
+      Certifications
+
+      CompTIA Security+
+    `
+
+    const jobDescription = `
+      Preferred Qualifications:
+
+      Bachelor's degree preferred.
+      CompTIA Security+ certification preferred.
+
+      Required Qualifications:
+
+      Bachelor's degree required.
+      CompTIA Security+ certification required.
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.educationRequirements).toEqual([
+      expect.objectContaining({
+        label: "Bachelor's degree",
+        category: 'required',
+        meetsRequirement: true,
+      }),
+    ])
+
+    expect(
+      result.certificationRequirements
+    ).toEqual([
+      expect.objectContaining({
+        label: 'CompTIA Security+',
+        category: 'required',
+        foundInResume: true,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(100)
+    expect(result.preferredScore).toBe(0)
+    expect(result.percentMatched).toBe(100)
+  })
+
+  it('recognizes equivalent experience without automatically satisfying education requirements', () => {
+    const resume = `
+      Experienced technical professional.
+    `
+
+    const jobDescription = `
+      Required Qualifications:
+
+      Bachelor's degree or equivalent experience required.
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.educationRequirements).toEqual([
+      expect.objectContaining({
+        label: "Bachelor's degree",
+        category: 'required',
+        status: 'not-found',
+        allowsEquivalentExperience: true,
+        meetsRequirement: false,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(0)
+    expect(result.percentMatched).toBe(0)
+
+    expect(result.suggestions).toContain(
+      "This role lists Bachelor's degree or equivalent experience as a required qualification. CareerForge could not confirm the education requirement, so make any qualifying education or equivalent experience clear on your resume."
+    )
+  })
+
+  it('identifies the actual higher degree in progress when generating education suggestions', () => {
+    const resume = `
+      Education
+
+      Currently pursuing a Master of Science
+      in Information Technology.
+    `
+
+    const jobDescription = `
+      Required Qualifications:
+
+      Bachelor's degree required.
+    `
+
+    const result = analyzeResume(
+      resume,
+      jobDescription
+    )
+
+    expect(result.educationRequirements).toEqual([
+      expect.objectContaining({
+        label: "Bachelor's degree",
+        category: 'required',
+        status: 'in-progress',
+        resumeEducationLabel: "Master's degree",
+        meetsRequirement: false,
+      }),
+    ])
+
+    expect(result.requiredScore).toBe(0)
+    expect(result.percentMatched).toBe(0)
+
+    expect(result.suggestions).toContain(
+      "Your Master's degree appears to be in progress, but a completed Bachelor's degree or higher has not been identified in your resume."
+    )
   })
 })
