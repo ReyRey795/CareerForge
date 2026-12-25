@@ -1,79 +1,81 @@
-# CareerForge
+# SkillTrestle
 
-CareerForge is a resume analysis application designed to help job seekers compare a resume against a job description, identify qualification gaps, evaluate stated experience, education, and certification requirements, calculate a weighted match score, and generate targeted improvement suggestions.
+**Build the bridge to your next role.**
 
-This project is being built as part of my software engineering portfolio while I transition into software engineering. The goal is to develop a modern full-stack application while applying software engineering best practices throughout the development process.
-
----
-
-## 🚧 Current Status
-
-**Current Milestone: Qualification Detection and Results Dashboard ✅**
-
-CareerForge can currently:
-
-- Compare resume text against a job description
-- Detect recognized technical skills
-- Separate required and preferred qualifications
-- Recognize aliases for the same technology
-- Detect explicit years-of-experience requirements
-- Compare requested experience against years explicitly stated in the resume
-- Detect education requirements
-- Evaluate completed and in-progress education
-- Allow higher completed degrees to satisfy lower degree requirements
-- Detect supported certification requirements
-- Check whether supported certifications appear in the resume
-- Classify education and certification requirements as required or preferred
-- Calculate required and preferred qualification scores
-- Calculate a weighted overall match score
-- Include skills and explicit experience requirements in scoring
-- Display experience, education, and certification requirements in the results dashboard
-- Identify matching and missing skills
-- Generate dynamic improvement suggestions
-- Validate missing user input
-- Reset the application for a new analysis
-- Handle wrapped experience statements in resume text
-- Validate the analysis engine with automated unit tests
-
-CareerForge is actively under development. Education and certification requirements are currently reported separately and do not yet contribute to the match score.
-
----
+SkillTrestle is a privacy-focused career development platform that helps job seekers compare their résumé against a target job description, identify qualification gaps, and build a personalized skill development plan.
 
 ## Features
 
-### Resume and Job Description Input
+- Paste text or import PDF and Microsoft Word (.docx) files.
+- Compare recognized required and preferred skills.
+- Evaluate explicitly stated experience, education and certifications.
+- Calculate a transparent, weighted qualification match score.
+- Generate prioritized learning recommendations with free resources and practice projects.
+- Track progress through an interactive, responsive career journey.
 
-- Paste resume text directly into the application
-- Paste a target job description
-- Display character counts for both inputs
-- Edit either document after it has been added
-- Clear outdated results when either document changes
-- Display validation messages when an input is missing
-- Start a completely new analysis with one button
+The match score is not a hiring probability, employment decision, or verification of a candidate's credentials.
 
-### Skill Analysis
+## Technology
 
-CareerForge compares recognized skills requested by the job description against the supplied resume.
+- React, TypeScript, Vite, Vitest and ESLint
+- PDF.js and Mammoth for browser-based document extraction
+- FastAPI and Uvicorn backend foundation (not required by the current frontend)
+- GitHub Actions for deployment and scheduled resource checks
 
-The analyzer can:
+## Local development
 
-- Detect required skills
-- Detect preferred skills
-- Identify matched required skills
-- Identify missing required skills
-- Identify matched preferred skills
-- Identify missing preferred skills
-- Prevent required skills from also appearing as preferred duplicates
-- Recognize aliases for the same technology
-- Prevent partial-word false positives
+Requires Node.js 24 and npm.
 
-For example, `Java` is not counted simply because `JavaScript` appears.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
----
+Open the local URL shown by Vite.
 
-## Modular Skill Catalog
+### Verification
 
-Recognized skills and aliases are stored in:
+```bash
+npm run test:run
+npm run lint
+npm run build
+npm audit
+```
 
-```text
-src/data/skills.ts
+From the repository root, run the resource checker:
+
+```bash
+node frontend/scripts/check-learning-links.mjs
+```
+
+## Privacy and security
+
+Document extraction and qualification analysis run inside the user's browser. Document contents are not sent to a SkillTrestle analysis server or stored by the application. Refreshing the page or starting a new analysis clears the current application state.
+
+Imports are limited to PDF and DOCX files up to 5 MB with format checks, parsing limits, timeouts and plain-text extraction. Scanned PDFs, password-protected documents and legacy .doc files are not supported.
+
+The project uses Gitleaks, GitHub push protection, Dependabot, CodeQL, dependency audits and automated tests. Local development certificates, private keys and environment files are excluded from Git. These safeguards reduce risk but do not guarantee security.
+
+After installing Gitleaks, enable the repository's local Git hook:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+## Learning resource maintenance
+
+The learning catalog is stored in `frontend/src/data/learningResources.ts`. Recommendations match recognized missing skills, prioritizing required qualifications. No missing resource URL is fabricated.
+
+A scheduled GitHub Actions workflow checks approved resource links daily and flags unexpected redirects, connection failures and suspicious page titles. Flagged resources require review before replacement; a successful HTTP response does not guarantee a website is safe or unchanged.
+
+## Roadmap
+
+- Expand supported skills and qualification coverage.
+- Add AI-assisted verification and replacement recommendations for flagged learning resources.
+- Evaluate optional AI-enhanced analysis with clear consent and privacy controls.
+- Add support for additional document formats where safe.
+
+## License
+
+See [LICENSE](LICENSE).

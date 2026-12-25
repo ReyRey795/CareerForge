@@ -5,6 +5,7 @@ import ActionButton from './components/ActionButton'
 import ResumeUpload from './components/ResumeUpload'
 import JobDescription from './components/JobDescription'
 import AnalysisResult from './components/AnalysisResult'
+import CareerJourney from './components/CareerJourney'
 import {
   analyzeResume,
   type CertificationRequirement,
@@ -151,10 +152,10 @@ function App() {
           missingSkills: missingRequiredSkills,
         })
       } catch (error) {
-        console.error('CareerForge analysis failed:', error)
+        console.error('SkillTrestle analysis failed:', error)
 
         setAnalysisError(
-          'CareerForge could not complete this analysis. Check the browser console for more information.'
+          'SkillTrestle could not complete this analysis. Check the browser console for more information.'
         )
       } finally {
         setIsAnalyzing(false)
@@ -180,25 +181,30 @@ function App() {
 
   return (
     <main className="app">
-      <Header title="CareerForge" />
+      <Header title="SkillTrestle" />
 
       <div className="page-container">
         <section className="hero-section">
           <span className="eyebrow">
             <span aria-hidden="true">✦</span>
-            Smart resume analysis
+            Your career, one step closer
           </span>
 
           <h1>
-            Build <span>stronger</span> job applications
+            Build the <span>bridge</span> to your next role
           </h1>
 
           <p>
-            Compare your resume with a job description, discover skill
-            gaps, and receive clear recommendations designed to
-            strengthen your application.
+            Discover how your skills align with your target career,
+            identify qualification gaps, and find a clear path forward.
           </p>
         </section>
+
+        <CareerJourney
+          hasResume={hasResume}
+          hasJobDescription={hasJobDescription}
+          hasAnalysis={analysisResult !== null}
+        />
 
         <section
           className="workspace"
@@ -217,7 +223,7 @@ function App() {
                   <h2>Your Resume</h2>
 
                   <p>
-                    Paste your resume text to begin the comparison.
+                    Import a PDF or Word document, or paste your resume text.
                   </p>
                 </div>
 
@@ -280,7 +286,7 @@ function App() {
                   <h2>Job Description</h2>
 
                   <p>
-                    Paste the job posting you want to compare.
+                    Import a PDF or Word document, or paste the target job posting.
                   </p>
                 </div>
 
@@ -357,8 +363,8 @@ function App() {
 
             <p className="privacy-note">
               <span aria-hidden="true">♙</span>
-              Your text remains in this browser during the
-              current analysis.
+              Your documents are processed in this browser. SkillTrestle
+              does not send their contents to a server for analysis.
             </p>
 
             {validationMessage && (

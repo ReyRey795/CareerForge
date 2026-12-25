@@ -1,0 +1,69 @@
+.learning-plan-card {
+  grid-column: 1 / -1;
+}
+
+.learning-plan-intro {
+  margin-bottom: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.learning-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.learning-plan-item {
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface-strong);
+  padding: 1rem;
+}
+
+.learning-priority {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  color: var(--teal-bright);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.learning-priority.required {
+  color: var(--gold-bright);
+}
+
+.learning-plan-item h4 {
+  margin: 0 0 0.35rem;
+  color: var(--text-primary);
+  font-size: 1.15rem;
+}
+
+.learning-provider {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.learning-resource-link {
+  display: inline-block;
+  margin: 0.35rem 0 0.65rem;
+  color: var(--teal-bright);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.learning-resource-link:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.learning-practice {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}

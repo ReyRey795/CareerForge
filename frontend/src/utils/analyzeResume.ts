@@ -1068,7 +1068,7 @@ export function analyzeResume(
       recognizedRequirementCount === 0
     ) {
       suggestions.push(
-        'CareerForge did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.'
+        'SkillTrestle did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.'
       )
 
       return suggestions
@@ -1175,14 +1175,14 @@ export function analyzeResume(
           requirement.allowsEquivalentExperience
         ) {
           suggestions.push(
-            `This role lists ${requirement.label} or equivalent experience as a required qualification. CareerForge could not confirm the education requirement, so make any qualifying education or equivalent experience clear on your resume.`
+            `This role lists ${requirement.label} or equivalent experience as a required qualification. SkillTrestle could not confirm the education requirement, so make any qualifying education or equivalent experience clear on your resume.`
           )
 
           return
         }
 
         suggestions.push(
-          `This role lists ${requirement.label} as a required education qualification, but CareerForge could not confirm it in your resume.`
+          `This role lists ${requirement.label} as a required education qualification, but SkillTrestle could not confirm it in your resume.`
         )
       }
     )
@@ -1215,7 +1215,7 @@ export function analyzeResume(
         }
 
         suggestions.push(
-          `CareerForge could not confirm this preferred education qualification in your resume: ${requirement.label}.`
+          `SkillTrestle could not confirm this preferred education qualification in your resume: ${requirement.label}.`
         )
       }
     )
@@ -1241,7 +1241,7 @@ export function analyzeResume(
       0
     ) {
       suggestions.push(
-        `This role lists these required certifications, but CareerForge did not find them in your resume: ${missingRequiredCertifications
+        `This role lists these required certifications, but SkillTrestle did not find them in your resume: ${missingRequiredCertifications
           .map(
             (requirement) =>
               requirement.label

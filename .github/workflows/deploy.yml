@@ -1,4 +1,4 @@
-name: Deploy CareerForge to GitHub Pages
+name: Deploy SkillTrestle to GitHub Pages
 
 on:
   push:
@@ -39,14 +39,14 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      - name: Build CareerForge
+      - name: Build SkillTrestle
         working-directory: frontend
         run: npm run build
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload CareerForge build
+      - name: Upload SkillTrestle build
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./frontend/dist

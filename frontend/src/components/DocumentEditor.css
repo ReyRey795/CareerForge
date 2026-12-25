@@ -1,0 +1,35 @@
+.document-import {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px dashed var(--border-bright);
+  border-radius: 0.8rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.document-import input[type='file'] {
+  width: 100%;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.document-import input::file-selector-button {
+  padding: 0.5rem 0.8rem;
+  margin-right: 0.75rem;
+  border: 1px solid var(--border-bright);
+  border-radius: 0.4rem;
+  background: var(--surface-strong);
+  color: var(--teal-bright);
+  cursor: pointer;
+}
+
+.document-import small,
+.document-import p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.document-import .import-error {
+  color: var(--danger);
+}
