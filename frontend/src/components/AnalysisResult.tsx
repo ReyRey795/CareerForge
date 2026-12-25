@@ -1,3 +1,4 @@
+import LearningPlan from './LearningPlan'
 import type {
   CertificationRequirement,
   EducationRequirement,
@@ -773,8 +774,14 @@ function AnalysisResult({ result }: AnalysisResultProps) {
             does not verify that a certification is
             earned, active, or valid.
           </p>
+
         </article>
 
+                <LearningPlan
+          missingRequired={result.missingRequiredSkills}
+          missingPreferred={result.missingPreferredSkills}
+        />
+        
         <article className="result-card suggestions-card">
           <div className="result-card-heading">
             <div>
