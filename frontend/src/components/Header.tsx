@@ -6,21 +6,27 @@ function Header({ title }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="header-container">
-        <a className="brand" href="/" aria-label={`${title} home`}>
+        <a
+          className="brand"
+          href={import.meta.env.BASE_URL}
+          aria-label={`${title} home`}
+        >
           <span className="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 48 48" role="img">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
               <path
-                d="M24 3 42 13.5v21L24 45 6 34.5v-21L24 3Z"
+                d="M5 31 L17 24 L30 14 L43 8"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="3"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
               <path
-                d="M31.5 17.5A10 10 0 1 0 31 31"
+                d="M8 30 V40 M18 24 V40 M30 14 V40 M40 10 V40 M5 40 H43"
                 fill="none"
                 stroke="currentColor"
+                strokeWidth="2.5"
                 strokeLinecap="round"
-                strokeWidth="4"
               />
             </svg>
           </span>
@@ -30,7 +36,7 @@ function Header({ title }: HeaderProps) {
 
         <span className="header-badge">
           <span className="status-dot" />
-          Portfolio Project
+          Career development platform
         </span>
       </div>
     </header>
