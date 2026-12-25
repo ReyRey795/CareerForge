@@ -223,7 +223,7 @@ function App() {
                   <h2>Your Resume</h2>
 
                   <p>
-                    Paste your resume text to begin the comparison.
+                    Import a PDF or Word document, or paste your resume text.
                   </p>
                 </div>
 
@@ -286,7 +286,7 @@ function App() {
                   <h2>Job Description</h2>
 
                   <p>
-                    Paste the job posting you want to compare.
+                    Import a PDF or Word document, or paste the target job posting.
                   </p>
                 </div>
 
@@ -363,8 +363,8 @@ function App() {
 
             <p className="privacy-note">
               <span aria-hidden="true">♙</span>
-              Your text remains in this browser during the
-              current analysis.
+              Your documents are processed in this browser. SkillTrestle
+              does not send their contents to a server for analysis.
             </p>
 
             {validationMessage && (
