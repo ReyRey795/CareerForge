@@ -151,10 +151,10 @@ function App() {
           missingSkills: missingRequiredSkills,
         })
       } catch (error) {
-        console.error('CareerForge analysis failed:', error)
+        console.error('SkillTrestle analysis failed:', error)
 
         setAnalysisError(
-          'CareerForge could not complete this analysis. Check the browser console for more information.'
+          'SkillTrestle could not complete this analysis. Check the browser console for more information.'
         )
       } finally {
         setIsAnalyzing(false)
@@ -180,7 +180,7 @@ function App() {
 
   return (
     <main className="app">
-      <Header title="CareerForge" />
+      <Header title="SkillTrestle" />
 
       <div className="page-container">
         <section className="hero-section">

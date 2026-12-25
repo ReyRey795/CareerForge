@@ -686,7 +686,7 @@ function AnalysisResult({ result }: AnalysisResultProps) {
 
           <p className="qualification-note">
             Recognized education requirements count
-            toward the match score. CareerForge compares
+            toward the match score. SkillTrestle compares
             degree levels but does not verify the field
             of study or equivalent experience.
           </p>

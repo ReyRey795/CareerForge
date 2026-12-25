@@ -119,7 +119,7 @@ describe('analyzeResume', () => {
     expect(result.percentMatched).toBe(0)
 
     expect(result.suggestions).toEqual([
-      'CareerForge did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.',
+      'SkillTrestle did not recognize any supported qualifications in the job description. Review the full job description; this result does not establish your suitability for the role.',
     ])
   })
 
@@ -772,13 +772,13 @@ describe('analyzeResume', () => {
     expect(
       result.suggestions
     ).toContain(
-      "This role lists Bachelor's degree as a required education qualification, but CareerForge could not confirm it in your resume."
+      "This role lists Bachelor's degree as a required education qualification, but SkillTrestle could not confirm it in your resume."
     )
 
     expect(
       result.suggestions
     ).toContain(
-      'This role lists these required certifications, but CareerForge did not find them in your resume: CompTIA Security+.'
+      'This role lists these required certifications, but SkillTrestle did not find them in your resume: CompTIA Security+.'
     )
   })
 
@@ -801,7 +801,7 @@ describe('analyzeResume', () => {
     expect(
       result.suggestions
     ).toContain(
-      "CareerForge could not confirm this preferred education qualification in your resume: Master's degree."
+      "SkillTrestle could not confirm this preferred education qualification in your resume: Master's degree."
     )
 
     expect(
@@ -1070,7 +1070,7 @@ describe('analyzeResume', () => {
     expect(result.percentMatched).toBe(0)
 
     expect(result.suggestions).toContain(
-      "This role lists Bachelor's degree or equivalent experience as a required qualification. CareerForge could not confirm the education requirement, so make any qualifying education or equivalent experience clear on your resume."
+      "This role lists Bachelor's degree or equivalent experience as a required qualification. SkillTrestle could not confirm the education requirement, so make any qualifying education or equivalent experience clear on your resume."
     )
   })
 

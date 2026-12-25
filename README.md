@@ -1,6 +1,6 @@
-# CareerForge
+# SkillTrestle
 
-CareerForge is a resume analysis application designed to help job seekers compare a resume against a job description, identify qualification gaps, evaluate stated experience, education, and certification requirements, calculate a weighted match score, and generate targeted improvement suggestions.
+SkillTrestle is a resume analysis application designed to help job seekers compare a resume against a job description, identify qualification gaps, evaluate stated experience, education, and certification requirements, calculate a weighted match score, and generate targeted improvement suggestions.
 
 This project is being built as part of my software engineering portfolio while I transition into software engineering. The goal is to develop a modern full-stack application while applying software engineering best practices throughout the development process.
 
@@ -10,7 +10,7 @@ This project is being built as part of my software engineering portfolio while I
 
 **Current Milestone: Qualification Detection and Results Dashboard ✅**
 
-CareerForge can currently:
+SkillTrestle can currently:
 
 - Compare resume text against a job description
 - Detect recognized technical skills
@@ -35,7 +35,7 @@ CareerForge can currently:
 - Handle wrapped experience statements in resume text
 - Validate the analysis engine with automated unit tests
 
-CareerForge is actively under development. Education and certification requirements are currently reported separately and do not yet contribute to the match score.
+SkillTrestle is actively under development. Education and certification requirements are currently reported separately and do not yet contribute to the match score.
 
 ---
 
@@ -53,7 +53,7 @@ CareerForge is actively under development. Education and certification requireme
 
 ### Skill Analysis
 
-CareerForge compares recognized skills requested by the job description against the supplied resume.
+SkillTrestle compares recognized skills requested by the job description against the supplied resume.
 
 The analyzer can:
 
