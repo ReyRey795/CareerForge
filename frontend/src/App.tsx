@@ -5,6 +5,7 @@ import ActionButton from './components/ActionButton'
 import ResumeUpload from './components/ResumeUpload'
 import JobDescription from './components/JobDescription'
 import AnalysisResult from './components/AnalysisResult'
+import CareerJourney from './components/CareerJourney'
 import {
   analyzeResume,
   type CertificationRequirement,
@@ -186,19 +187,24 @@ function App() {
         <section className="hero-section">
           <span className="eyebrow">
             <span aria-hidden="true">✦</span>
-            Smart resume analysis
+            Your career, one step closer
           </span>
 
           <h1>
-            Build <span>stronger</span> job applications
+            Build the <span>bridge</span> to your next role
           </h1>
 
           <p>
-            Compare your resume with a job description, discover skill
-            gaps, and receive clear recommendations designed to
-            strengthen your application.
+            Discover how your skills align with your target career,
+            identify qualification gaps, and find a clear path forward.
           </p>
         </section>
+
+        <CareerJourney
+          hasResume={hasResume}
+          hasJobDescription={hasJobDescription}
+          hasAnalysis={analysisResult !== null}
+        />
 
         <section
           className="workspace"
